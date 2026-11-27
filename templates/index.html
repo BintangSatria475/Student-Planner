@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Nextday</title>
+
     <link rel="icon" type="image/png"
-      href="{{ url_for('static', filename='images/LOGO.jpeg') }}">
+        href="{{ url_for('static', filename='images/LOGO.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,22 +17,20 @@
 </head>
 
 <body>
-
 <div class="app">
 
     <aside class="sidebar">
         <div class="brand">
-    <img
-        src="{{ url_for('static', filename='images/LOGO.jpeg') }}"
-        alt="Logo Nextday"
-        class="brand-logo"
-    >
-
-    <div>
-        <h2>Nextday</h2>
-        <span>Student Planner</span>
-    </div>
-</div>
+            <img
+                src="{{ url_for('static', filename='images/LOGO.jpeg') }}"
+                alt="Logo Nextday"
+                class="brand-logo"
+            >
+            <div>
+                <h2>Nextday</h2>
+                <span>Student Planner</span>
+            </div>
+        </div>
 
         <p class="nav-label">MENU UTAMA</p>
 
@@ -40,19 +38,15 @@
             <button class="nav-item active" data-page="dashboard">
                 <span>⌂</span> Dashboard
             </button>
-
             <button class="nav-item" data-page="tasks">
                 <span>▤</span> Daftar Tugas
             </button>
-
             <button class="nav-item" data-page="schedule">
                 <span>▦</span> Jadwal Pelajaran
             </button>
-
             <button class="nav-item" data-page="calendar">
                 <span>▣</span> Kalender
             </button>
-
             <button class="nav-item" data-page="planner">
                 <span>✧</span> Smart Planner
             </button>
@@ -68,11 +62,23 @@
         </div>
     </aside>
 
-
     <main class="main-content">
 
         <header class="topbar">
-            <div>
+
+            <!-- BRAND KHUSUS TAMPILAN HP -->
+            <div class="mobile-brand">
+                <img
+                    src="{{ url_for('static', filename='images/LOGO.jpeg') }}"
+                    alt="Logo Nextday"
+                >
+                <div class="mobile-brand-text">
+                    <h2>Nextday</h2>
+                    <span>Student Planner</span>
+                </div>
+            </div>
+
+            <div class="topbar-heading">
                 <p class="topbar-subtitle">YOUR PERSONAL STUDY SPACE</p>
                 <h1 id="page-title">Dashboard</h1>
             </div>
@@ -80,9 +86,7 @@
             <div class="topbar-date" id="today-date"></div>
         </header>
 
-
         <!-- DASHBOARD -->
-
         <section class="page active" id="dashboard">
 
             <div class="welcome-banner">
@@ -98,7 +102,6 @@
             </div>
 
             <div class="stats-grid">
-
                 <div class="stat-card purple">
                     <div class="stat-icon">📋</div>
                     <p>Total Tugas</p>
@@ -126,20 +129,19 @@
                     <h2 id="total-schedules">0</h2>
                     <span>Jadwal tersimpan</span>
                 </div>
-
             </div>
 
             <div class="content-grid">
-
                 <div class="panel">
                     <div class="panel-heading">
                         <div>
                             <h3>Tugas Mendatang</h3>
                             <p>Jangan sampai melewatkan deadline.</p>
                         </div>
-                        <button class="text-button" data-go="tasks">Lihat semua →</button>
+                        <button class="text-button" data-go="tasks">
+                            Lihat semua →
+                        </button>
                     </div>
-
                     <div id="dashboard-tasks" class="task-list"></div>
                 </div>
 
@@ -149,19 +151,16 @@
                             <h3>Jadwal Hari Ini</h3>
                             <p>Aktivitas pelajaranmu.</p>
                         </div>
-                        <button class="text-button" data-go="schedule">Lihat →</button>
+                        <button class="text-button" data-go="schedule">
+                            Lihat →
+                        </button>
                     </div>
-
                     <div id="dashboard-schedule" class="schedule-list"></div>
                 </div>
-
             </div>
-
         </section>
 
-
         <!-- TASKS -->
-
         <section class="page" id="tasks">
 
             <div class="section-intro">
@@ -169,7 +168,6 @@
                     <h2>Daftar Tugas 📝</h2>
                     <p>Catat dan pantau perkembangan tugas sekolahmu.</p>
                 </div>
-
                 <button class="primary-button" id="open-task-modal">
                     + Tambah Tugas
                 </button>
@@ -201,15 +199,11 @@
                         <p>Perbarui progress sesuai pengerjaanmu.</p>
                     </div>
                 </div>
-
                 <div id="task-list" class="task-list"></div>
             </div>
-
         </section>
 
-
         <!-- SCHEDULE -->
-
         <section class="page" id="schedule">
 
             <div class="section-intro">
@@ -217,7 +211,6 @@
                     <h2>Jadwal Pelajaran 📚</h2>
                     <p>Atur jadwal sekolah dalam format waktu 24 jam.</p>
                 </div>
-
                 <button class="primary-button" id="open-schedule-modal">
                     + Tambah Jadwal
                 </button>
@@ -225,7 +218,10 @@
 
             <div class="info-banner">
                 <span>💡</span>
-                <p>Gunakan format 24 jam. Contoh: 06:00 untuk pukul 6 pagi dan 18:00 untuk pukul 6 sore.</p>
+                <p>
+                    Gunakan format 24 jam. Contoh: 06:00 untuk pukul 6 pagi
+                    dan 18:00 untuk pukul 6 sore.
+                </p>
             </div>
 
             <div class="panel">
@@ -235,15 +231,11 @@
                         <p>Semua jadwal pelajaran yang telah kamu masukkan.</p>
                     </div>
                 </div>
-
                 <div id="schedule-list" class="schedule-grid"></div>
             </div>
-
         </section>
 
-
         <!-- CALENDAR -->
-
         <section class="page" id="calendar">
 
             <div class="section-intro">
@@ -254,7 +246,6 @@
             </div>
 
             <div class="panel calendar-panel">
-
                 <div class="calendar-header">
                     <button class="calendar-nav" id="prev-month">←</button>
                     <h3 id="calendar-month"></h3>
@@ -271,14 +262,10 @@
                     <h3 id="selected-date-title">Pilih tanggal</h3>
                     <div id="calendar-tasks"></div>
                 </div>
-
             </div>
-
         </section>
 
-
         <!-- SMART PLANNER -->
-
         <section class="page" id="planner">
 
             <div class="planner-banner">
@@ -314,28 +301,39 @@
                     </button>
                 </div>
 
-                <p class="input-hint">Contoh: 2 jam 30 menit = 150 menit.</p>
+                <p class="input-hint">
+                    Contoh: 2 jam 30 menit = 150 menit.
+                </p>
             </div>
 
             <div id="planner-results" class="planner-results">
-
                 <div class="empty-state">
                     <div>🎯</div>
                     <h3>Siap mengatur waktu belajarmu?</h3>
                     <p>Masukkan waktu belajar untuk mendapatkan rekomendasi tugas.</p>
                 </div>
-
             </div>
-
         </section>
 
-    </main>
+        <!-- FOOTER -->
+        <footer class="footer">
+            <h3>Pengarang</h3>
 
+            <div class="author-list">
+                <p>Layra Cantika Sukardi Putri</p>
+                <p>Nur Muhammad Rizky</p>
+                <p>Nabila Indriansyah</p>
+                <p>Nun Lentang Habibullah</p>
+            </div>
+
+            <p class="author-class">Kelas XI-F3</p>
+            <p class="author-school">SMA Negeri 1 Bangkalan</p>
+        </footer>
+
+    </main>
 </div>
 
-
 <!-- TASK MODAL -->
-
 <div class="modal" id="task-modal">
     <div class="modal-content">
 
@@ -344,11 +342,12 @@
                 <h2>Tambah Tugas</h2>
                 <p>Masukkan informasi tugas sekolahmu.</p>
             </div>
-            <button class="close-modal" data-close="task-modal">×</button>
+            <button type="button" class="back-button" data-close="task-modal">
+                ← Kembali
+            </button>
         </div>
 
         <form id="task-form">
-
             <div class="input-group">
                 <label>Nama Tugas</label>
                 <input type="text" name="title" placeholder="Contoh: Makalah Biologi" required>
@@ -389,16 +388,14 @@
                 <input type="number" name="duration" min="5" max="600" value="30" required>
             </div>
 
-            <button type="submit" class="primary-button full-button">Simpan Tugas</button>
-
+            <button type="submit" class="primary-button full-button">
+                Simpan Tugas
+            </button>
         </form>
-
     </div>
 </div>
 
-
 <!-- SCHEDULE MODAL -->
-
 <div class="modal" id="schedule-modal">
     <div class="modal-content">
 
@@ -407,11 +404,12 @@
                 <h2>Tambah Jadwal</h2>
                 <p>Masukkan jadwal pelajaranmu.</p>
             </div>
-            <button class="close-modal" data-close="schedule-modal">×</button>
+            <button type="button" class="back-button" data-close="schedule-modal">
+                ← Kembali
+            </button>
         </div>
 
         <form id="schedule-form">
-
             <div class="input-group">
                 <label>Mata Pelajaran</label>
                 <input type="text" name="subject" placeholder="Contoh: Matematika" required>
@@ -442,30 +440,15 @@
                 </div>
             </div>
 
-            <button type="submit" class="primary-button full-button">Simpan Jadwal</button>
-
+            <button type="submit" class="primary-button full-button">
+                Simpan Jadwal
+            </button>
         </form>
-
     </div>
 </div>
-
 
 <div id="toast" class="toast"></div>
 
 <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
-
-<footer class="footer">
-    <h3>Pengarang</h3>
-
-    <div class="author-list">
-        <p>Layra Cantika Sukardi Putri</p>
-        <p>Nur Muhammad Rizky</p>
-        <p>Nabila Indriansyah</p>
-        <p>Nun Lentang Habibullah</p>
-    </div>
-
-    <p class="author-class">Kelas XI-F3</p>
-    <p class="author-school">SMA Negeri 1 Bangkalan</p>
-</footer>
 </body>
 </html>

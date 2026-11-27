@@ -1,4 +1,3 @@
-
 const $ = (selector) => document.querySelector(selector);
 
 let tasks = [];
@@ -18,10 +17,9 @@ const monthNames = [
     "September", "Oktober", "November", "Desember"
 ];
 
-
-// =========================
-// API
-// =========================
+/* =========================
+   API
+========================= */
 
 async function api(url, options = {}) {
     const response = await fetch(url, {
@@ -41,10 +39,9 @@ async function api(url, options = {}) {
     return data;
 }
 
-
-// =========================
-// HELPER
-// =========================
+/* =========================
+   HELPER
+========================= */
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -59,22 +56,30 @@ function escapeHTML(value) {
 function todayISO() {
     const now = new Date();
     const offset = now.getTimezoneOffset();
+
     return new Date(now.getTime() - offset * 60000)
-        .toISOString().split("T")[0];
+        .toISOString()
+        .split("T")[0];
 }
 
 function formatDate(value) {
     if (!value) return "-";
 
     const [year, month, day] = value.split("-").map(Number);
+
     return new Date(year, month - 1, day).toLocaleDateString(
         "id-ID",
-        { day: "numeric", month: "short", year: "numeric" }
+        {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }
     );
 }
 
 function showToast(message) {
     const toast = $("#toast");
+
     toast.textContent = message;
     toast.classList.add("show");
 
@@ -86,19 +91,20 @@ function showToast(message) {
 function statusClass(status) {
     if (status === "Completed") return "completed";
     if (status === "In Progress") return "in-progress";
+
     return "not-started";
 }
 
 function getStatus(progress) {
     if (progress >= 100) return "Completed";
     if (progress > 0) return "In Progress";
+
     return "Not Started";
 }
 
-
-// =========================
-// NAVIGATION
-// =========================
+/* =========================
+   NAVIGATION
+========================= */
 
 function openPage(page) {
     document.querySelectorAll(".page").forEach(section => {
@@ -131,28 +137,63 @@ function openPage(page) {
 
     $("#page-title").textContent = titles[page];
 
-    if (page === "calendar") renderCalendar();
+    // Tambahkan tombol kembali otomatis di setiap halaman
+    let backButton = target.querySelector(".page-back-button");
+
+    if (page !== "dashboard") {
+        if (!backButton) {
+            backButton = document.createElement("button");
+            backButton.type = "button";
+            backButton.className = "back-button page-back-button";
+            backButton.textContent = "← Kembali ke Dashboard";
+            backButton.dataset.back = "dashboard";
+
+            target.prepend(backButton);
+        }
+    }
+
+    if (page === "dashboard" && backButton) {
+        backButton.remove();
+    }
+
+    if (page === "calendar") {
+        renderCalendar();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
 
 document.addEventListener("click", event => {
     const nav = event.target.closest("[data-page]");
     const go = event.target.closest("[data-go]");
+    const back = event.target.closest("[data-back]");
 
     if (nav) openPage(nav.dataset.page);
     if (go) openPage(go.dataset.go);
+    if (back) openPage(back.dataset.back);
 });
 
-
-// =========================
-// MODAL
-// =========================
+/* =========================
+   MODAL
+========================= */
 
 function openModal(id) {
-    document.getElementById(id).classList.add("show");
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.add("show");
+    }
 }
 
 function closeModal(id) {
-    document.getElementById(id).classList.remove("show");
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.remove("show");
+    }
 }
 
 $("#open-task-modal").addEventListener("click", () => {
@@ -163,20 +204,26 @@ $("#open-schedule-modal").addEventListener("click", () => {
     openModal("schedule-modal");
 });
 
+/*
+   Tombol Kembali dan tombol penutup modal.
+   Isian form tidak di-reset saat modal ditutup.
+*/
+
 document.addEventListener("click", event => {
     const close = event.target.closest("[data-close]");
 
-    if (close) closeModal(close.dataset.close);
+    if (close) {
+        closeModal(close.dataset.close);
+    }
 
     if (event.target.classList.contains("modal")) {
         event.target.classList.remove("show");
     }
 });
 
-
-// =========================
-// LOAD DATA
-// =========================
+/* =========================
+   LOAD DATA
+========================= */
 
 async function loadData() {
     try {
@@ -189,6 +236,7 @@ async function loadData() {
         schedules = scheduleData;
 
         renderAll();
+
     } catch (error) {
         showToast(error.message);
     }
@@ -201,10 +249,9 @@ function renderAll() {
     renderCalendar();
 }
 
-
-// =========================
-// TASK HTML
-// =========================
+/* =========================
+   TASK HTML
+========================= */
 
 function taskHTML(task, showProgressControl = false) {
     const progress = Number(task.progress || 0);
@@ -220,7 +267,8 @@ function taskHTML(task, showProgressControl = false) {
                 </div>
 
                 <div class="task-actions">
-                    <button class="delete-button"
+                    <button
+                        class="delete-button"
                         data-delete-task="${task.id}">
                         Hapus
                     </button>
@@ -249,7 +297,8 @@ function taskHTML(task, showProgressControl = false) {
                 </div>
 
                 <div class="progress-track">
-                    <div class="progress-fill"
+                    <div
+                        class="progress-fill"
                         style="width: ${progress}%">
                     </div>
                 </div>
@@ -273,10 +322,9 @@ function taskHTML(task, showProgressControl = false) {
     `;
 }
 
-
-// =========================
-// DASHBOARD
-// =========================
+/* =========================
+   DASHBOARD
+========================= */
 
 function renderDashboard() {
     const total = tasks.length;
@@ -301,31 +349,36 @@ function renderDashboard() {
 
     $("#dashboard-tasks").innerHTML = upcoming.length
         ? upcoming.map(task => taskHTML(task)).join("")
-        : `<div class="empty-state">
-            <div>🎉</div>
-            <h3>Belum ada tugas</h3>
-            <p>Tambahkan tugas sekolahmu.</p>
-           </div>`;
+        : `
+            <div class="empty-state">
+                <div>🎉</div>
+                <h3>Belum ada tugas</h3>
+                <p>Tambahkan tugas sekolahmu.</p>
+            </div>
+        `;
 
     const todayName = dayNames[new Date().getDay()];
 
     const todaySchedules = schedules
         .filter(item => item.day === todayName)
-        .sort((a, b) => a.start_time.localeCompare(b.start_time));
+        .sort((a, b) =>
+            a.start_time.localeCompare(b.start_time)
+        );
 
     $("#dashboard-schedule").innerHTML = todaySchedules.length
         ? todaySchedules.map(scheduleHTML).join("")
-        : `<div class="empty-state">
-            <div>☀️</div>
-            <h3>Tidak ada jadwal hari ini</h3>
-            <p>Nikmati waktumu!</p>
-           </div>`;
+        : `
+            <div class="empty-state">
+                <div>☀️</div>
+                <h3>Tidak ada jadwal hari ini</h3>
+                <p>Nikmati waktumu!</p>
+            </div>
+        `;
 }
 
-
-// =========================
-// TASK PAGE
-// =========================
+/* =========================
+   TASK PAGE
+========================= */
 
 function renderTasks() {
     const completed = tasks.filter(
@@ -347,20 +400,23 @@ function renderTasks() {
 
     $("#task-list").innerHTML = tasks.length
         ? [...tasks]
-            .sort((a, b) => a.deadline.localeCompare(b.deadline))
+            .sort((a, b) =>
+                a.deadline.localeCompare(b.deadline)
+            )
             .map(task => taskHTML(task, true))
             .join("")
-        : `<div class="empty-state">
-            <div>📝</div>
-            <h3>Belum ada tugas</h3>
-            <p>Tekan tombol Tambah Tugas untuk memulai.</p>
-           </div>`;
+        : `
+            <div class="empty-state">
+                <div>📝</div>
+                <h3>Belum ada tugas</h3>
+                <p>Tekan tombol Tambah Tugas untuk memulai.</p>
+            </div>
+        `;
 }
 
-
-// =========================
-// ADD TASK
-// =========================
+/* =========================
+   ADD TASK
+========================= */
 
 $("#task-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -386,16 +442,17 @@ $("#task-form").addEventListener("submit", async event => {
         closeModal("task-modal");
 
         await loadData();
+
         showToast("Tugas berhasil ditambahkan!");
+
     } catch (error) {
         showToast(error.message);
     }
 });
 
-
-// =========================
-// UPDATE TASK PROGRESS
-// =========================
+/* =========================
+   UPDATE TASK PROGRESS
+========================= */
 
 document.addEventListener("change", async event => {
     const slider = event.target.closest("[data-progress-task]");
@@ -412,23 +469,26 @@ document.addEventListener("change", async event => {
         });
 
         await loadData();
+
         showToast("Progress berhasil diperbarui!");
+
     } catch (error) {
         showToast(error.message);
     }
 });
 
-
-// =========================
-// DELETE TASK
-// =========================
+/* =========================
+   DELETE TASK
+========================= */
 
 document.addEventListener("click", async event => {
     const button = event.target.closest("[data-delete-task]");
 
     if (!button) return;
 
-    if (!confirm("Yakin ingin menghapus tugas ini?")) return;
+    if (!confirm("Yakin ingin menghapus tugas ini?")) {
+        return;
+    }
 
     try {
         await api(`/api/tasks/${button.dataset.deleteTask}`, {
@@ -436,16 +496,17 @@ document.addEventListener("click", async event => {
         });
 
         await loadData();
+
         showToast("Tugas berhasil dihapus.");
+
     } catch (error) {
         showToast(error.message);
     }
 });
 
-
-// =========================
-// SCHEDULE
-// =========================
+/* =========================
+   SCHEDULE
+========================= */
 
 function scheduleHTML(item) {
     return `
@@ -458,11 +519,15 @@ function scheduleHTML(item) {
             </div>
 
             <div class="schedule-details">
-                <div class="schedule-day">${escapeHTML(item.day)}</div>
+                <div class="schedule-day">
+                    ${escapeHTML(item.day)}
+                </div>
+
                 <h4>${escapeHTML(item.subject)}</h4>
             </div>
 
-            <button class="delete-button"
+            <button
+                class="delete-button"
                 data-delete-schedule="${item.id}">
                 Hapus
             </button>
@@ -488,17 +553,18 @@ function renderSchedules() {
 
     $("#schedule-list").innerHTML = ordered.length
         ? ordered.map(scheduleHTML).join("")
-        : `<div class="empty-state">
-            <div>📚</div>
-            <h3>Belum ada jadwal</h3>
-            <p>Tambahkan jadwal pelajaranmu.</p>
-           </div>`;
+        : `
+            <div class="empty-state">
+                <div>📚</div>
+                <h3>Belum ada jadwal</h3>
+                <p>Tambahkan jadwal pelajaranmu.</p>
+            </div>
+        `;
 }
 
-
-// =========================
-// ADD SCHEDULE
-// =========================
+/* =========================
+   ADD SCHEDULE
+========================= */
 
 $("#schedule-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -509,8 +575,7 @@ $("#schedule-form").addEventListener("submit", async event => {
         subject: form.get("subject"),
         day: form.get("day"),
         start_time: form.get("start_time"),
-        end_time: form.get("end_time"),
-        room: form.get("room")
+        end_time: form.get("end_time")
     };
 
     try {
@@ -523,40 +588,47 @@ $("#schedule-form").addEventListener("submit", async event => {
         closeModal("schedule-modal");
 
         await loadData();
+
         showToast("Jadwal berhasil ditambahkan!");
+
     } catch (error) {
         showToast(error.message);
     }
 });
 
-
-// =========================
-// DELETE SCHEDULE
-// =========================
+/* =========================
+   DELETE SCHEDULE
+========================= */
 
 document.addEventListener("click", async event => {
     const button = event.target.closest("[data-delete-schedule]");
 
     if (!button) return;
 
-    if (!confirm("Hapus jadwal ini?")) return;
+    if (!confirm("Hapus jadwal ini?")) {
+        return;
+    }
 
     try {
-        await api(`/api/schedule/${button.dataset.deleteSchedule}`, {
-            method: "DELETE"
-        });
+        await api(
+            `/api/schedule/${button.dataset.deleteSchedule}`,
+            {
+                method: "DELETE"
+            }
+        );
 
         await loadData();
+
         showToast("Jadwal berhasil dihapus.");
+
     } catch (error) {
         showToast(error.message);
     }
 });
 
-
-// =========================
-// CALENDAR
-// =========================
+/* =========================
+   CALENDAR
+========================= */
 
 function renderCalendar() {
     const year = calendarDate.getFullYear();
@@ -568,7 +640,9 @@ function renderCalendar() {
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    const weekdays = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const weekdays = [
+        "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"
+    ];
 
     let html = weekdays.map(day =>
         `<div class="calendar-day weekday">${day}</div>`
@@ -599,10 +673,11 @@ function renderCalendar() {
             ].join("-");
 
         html += `
-            <button class="calendar-day
-                ${hasTask ? "has-task" : ""}
-                ${isToday ? "today" : ""}
-                ${isSelected ? "selected" : ""}"
+            <button
+                class="calendar-day
+                    ${hasTask ? "has-task" : ""}
+                    ${isToday ? "today" : ""}
+                    ${isSelected ? "selected" : ""}"
                 data-calendar-date="${dateString}">
                 ${day}
             </button>
@@ -630,7 +705,11 @@ function renderSelectedDate() {
 
     $("#calendar-tasks").innerHTML = selectedTasks.length
         ? selectedTasks.map(task => taskHTML(task)).join("")
-        : `<p class="input-hint">Tidak ada tugas pada tanggal ini.</p>`;
+        : `
+            <p class="input-hint">
+                Tidak ada tugas pada tanggal ini.
+            </p>
+        `;
 }
 
 $("#prev-month").addEventListener("click", () => {
@@ -648,18 +727,17 @@ $("#calendar-grid").addEventListener("click", event => {
 
     if (!button) return;
 
-    const [year, month, day] = button.dataset.calendarDate
-        .split("-").map(Number);
+    const [year, month, day] =
+        button.dataset.calendarDate.split("-").map(Number);
 
     selectedDate = new Date(year, month - 1, day);
 
     renderCalendar();
 });
 
-
-// =========================
-// SMART PLANNER
-// =========================
+/* =========================
+   SMART PLANNER
+========================= */
 
 function recommendationHTML(title, description, result, type) {
     const items = result.items || [];
@@ -730,6 +808,7 @@ $("#generate-plan").addEventListener("click", async () => {
     const totalMinutes = hours * 60 + minutes;
 
     const button = $("#generate-plan");
+
     button.disabled = true;
     button.textContent = "Memproses...";
 
@@ -764,16 +843,16 @@ $("#generate-plan").addEventListener("click", async () => {
 
     } catch (error) {
         showToast(error.message);
+
     } finally {
         button.disabled = false;
         button.textContent = "✨ Cari Rekomendasi";
     }
 });
 
-
-// =========================
-// INITIALIZATION
-// =========================
+/* =========================
+   INITIALIZATION
+========================= */
 
 function initialize() {
     $("#today-date").textContent =

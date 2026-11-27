@@ -1,4 +1,3 @@
-
 :root {
     --primary: #6956d9;
     --primary-dark: #5542c3;
@@ -46,7 +45,6 @@ button {
     min-height: 100vh;
 }
 
-
 /* SIDEBAR */
 
 .sidebar {
@@ -69,17 +67,15 @@ button {
     gap: 12px;
     padding: 0 8px;
     margin-bottom: 48px;
+    min-width: 0;
 }
 
-.brand-icon {
+.brand-logo {
     width: 43px;
     height: 43px;
-    background: linear-gradient(135deg, #8e7af3, #6552d5);
-    border-radius: 14px;
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 25px;
+    object-fit: contain;
+    border-radius: 12px;
+    flex-shrink: 0;
 }
 
 .brand h2 {
@@ -169,7 +165,6 @@ button {
     margin-top: 20px;
 }
 
-
 /* MAIN */
 
 .main-content {
@@ -182,6 +177,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 15px;
     margin-bottom: 28px;
 }
 
@@ -205,6 +201,7 @@ button {
     border-radius: 12px;
     font-size: 12px;
     color: var(--muted);
+    white-space: nowrap;
 }
 
 .page {
@@ -215,6 +212,34 @@ button {
     display: block;
 }
 
+/* BRAND MOBILE */
+
+.mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.mobile-brand img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.mobile-brand-text h2 {
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 800;
+}
+
+.mobile-brand-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+}
 
 /* WELCOME */
 
@@ -269,7 +294,6 @@ button {
     transform: rotate(-10deg);
     margin-right: 35px;
 }
-
 
 /* STATS */
 
@@ -329,7 +353,6 @@ button {
     background: var(--blue-light);
 }
 
-
 /* PANELS */
 
 .content-grid {
@@ -372,7 +395,6 @@ button {
     font-weight: 700;
 }
 
-
 /* SECTION INTRO */
 
 .section-intro {
@@ -408,11 +430,15 @@ button {
     transform: translateY(-1px);
 }
 
+.primary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .full-button {
     width: 100%;
     margin-top: 10px;
 }
-
 
 /* TASK SUMMARY */
 
@@ -441,7 +467,6 @@ button {
     font-size: 23px;
     margin-top: 7px;
 }
-
 
 /* TASK ITEM */
 
@@ -574,7 +599,6 @@ button {
     accent-color: var(--primary);
 }
 
-
 /* SCHEDULE */
 
 .info-banner {
@@ -617,6 +641,7 @@ button {
 
 .schedule-details {
     flex: 1;
+    min-width: 0;
 }
 
 .schedule-details h4 {
@@ -641,7 +666,6 @@ button {
     flex-direction: column;
     gap: 12px;
 }
-
 
 /* CALENDAR */
 
@@ -746,7 +770,6 @@ button {
     margin-bottom: 12px;
 }
 
-
 /* PLANNER */
 
 .planner-banner {
@@ -848,6 +871,8 @@ button {
     font-size: 10px;
 }
 
+/* EMPTY STATE */
+
 .empty-state {
     grid-column: 1 / -1;
     background: white;
@@ -872,8 +897,7 @@ button {
     font-size: 11px;
 }
 
-
-/* FORMS AND MODALS */
+/* MODALS */
 
 .modal {
     position: fixed;
@@ -904,7 +928,8 @@ button {
 .modal-heading {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 22px;
 }
 
@@ -918,14 +943,24 @@ button {
     margin-top: 5px;
 }
 
-.close-modal {
-    background: #f3f2f8;
-    width: 30px;
-    height: 30px;
+/* BACK BUTTON */
+
+.back-button {
+    background: var(--purple-light);
+    color: var(--primary);
     border-radius: 9px;
-    font-size: 20px;
-    color: var(--muted);
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
+
+.back-button:hover {
+    background: #e2dcff;
+}
+
+/* FORMS */
 
 .input-group {
     display: flex;
@@ -965,7 +1000,6 @@ button {
     gap: 12px;
 }
 
-
 /* TOAST */
 
 .toast {
@@ -989,8 +1023,52 @@ button {
     transform: translateY(0);
 }
 
+/* FOOTER */
 
-/* RESPONSIVE */
+.footer {
+    width: 100%;
+    text-align: center;
+    padding: 30px 20px;
+    margin-top: 45px;
+    color: #777;
+    font-size: 13px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.footer h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--text);
+}
+
+.author-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.author-list p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.author-class {
+    margin: 18px 0 5px;
+    font-weight: 600;
+}
+
+.author-school {
+    margin: 0;
+    font-size: 13px;
+    color: #777;
+}
+
+/* RESPONSIVE TABLET */
 
 @media (max-width: 1100px) {
     .stats-grid {
@@ -1024,6 +1102,8 @@ button {
         grid-template-columns: 1fr;
     }
 }
+
+/* RESPONSIVE MOBILE */
 
 @media (max-width: 600px) {
     .sidebar {
@@ -1068,20 +1148,39 @@ button {
 
     .main-content {
         margin-left: 0;
-        padding: 20px 15px 90px;
+        padding: 16px 15px 90px;
     }
 
     .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
         margin-bottom: 20px;
     }
 
-    .topbar h1 {
-        font-size: 22px;
+    .mobile-brand {
+        display: flex;
+    }
+
+    .topbar-heading {
+        width: 100%;
+        order: 2;
     }
 
     .topbar-date {
         font-size: 9px;
         padding: 9px;
+        order: 1;
+    }
+
+    .topbar-subtitle {
+        font-size: 9px;
+    }
+
+    .topbar h1 {
+        font-size: 22px;
     }
 
     .welcome-banner,
@@ -1108,6 +1207,7 @@ button {
     }
 
     .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
         gap: 10px;
     }
 
@@ -1124,6 +1224,7 @@ button {
     }
 
     .content-grid {
+        grid-template-columns: 1fr;
         gap: 5px;
     }
 
@@ -1159,6 +1260,10 @@ button {
 
     .task-summary strong {
         font-size: 20px;
+    }
+
+    .task-top {
+        flex-wrap: wrap;
     }
 
     .planner-results {
@@ -1201,66 +1306,34 @@ button {
         font-size: 10px;
     }
 
+    .modal {
+        align-items: center;
+        padding: 12px;
+    }
+
     .modal-content {
         padding: 20px;
+        max-height: 88vh;
     }
-}
-.footer {
-    text-align: center;
-    padding: 24px 15px;
-    margin-top: 40px;
-    color: #777;
-    font-size: 13px;
-    border-top: 1px solid #e5e7eb;
-}
 
-.footer p {
-    margin: 5px 0;
-}
-/* FOOTER / PENGARANG */
-.footer {
-    width: 100%;
-    box-sizing: border-box;
-    margin-top: 45px;
-    padding: 30px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    border-top: 1px solid #e5e7eb;
-}
+    .modal-heading {
+        align-items: center;
+        gap: 8px;
+    }
 
-.footer h3 {
-    font-size: 18px;
-    margin-bottom: 15px;
-}
+    .modal-heading h2 {
+        font-size: 17px;
+    }
 
-.author-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-}
+    .modal-heading p {
+        font-size: 10px;
+    }
 
-.author-list p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-}
+    .back-button {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
 
-.author-class {
-    margin: 18px 0 5px;
-    font-weight: 600;
-}
-
-.author-school {
-    margin: 0;
-    font-size: 13px;
-    color: #777;
-}
-
-/* RESPONSIVE HP */
-@media (max-width: 768px) {
     .footer {
         margin-top: 30px;
         padding: 25px 15px;
@@ -1281,66 +1354,70 @@ button {
     .author-school {
         font-size: 12px;
     }
-}
-/* Menggeser footer ke tengah area konten */
-.footer {
-    position: relative;
-    transform: translateX(115px);
-}
 
-/* Tampilan HP */
-@media (max-width: 768px) {
-    .footer {
-        transform: none;
+    .toast {
+        left: 15px;
+        right: 15px;
+        bottom: 82px;
+        text-align: center;
     }
 }
-/* LOGO NEXTDAY */
-.brand {
-    display: flex;
+/* PAGE BACK BUTTON */
+
+.page-back-button {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    min-width: 0;
+    justify-content: center;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    font-size: 12px;
+    transition: 0.2s;
 }
 
-.brand-logo {
-    width: 45px;
-    height: 45px;
-    max-width: 45px;
-    max-height: 45px;
-    object-fit: contain;
-    flex-shrink: 0;
-    display: block;
+.page-back-button:hover {
+    background: #e2dcff;
+    transform: translateX(-3px);
 }
 
-/* Teks brand */
-.brand > div {
-    min-width: 0;
-}
+/* MOBILE BRAND FIX */
 
-.brand h2 {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.3;
-}
-
-.brand span {
-    font-size: 14px;
-}
-
-/* Tampilan HP */
-@media (max-width: 768px) {
-    .brand-logo {
-        width: 36px;
-        height: 36px;
-        max-width: 36px;
-        max-height: 36px;
+@media (max-width: 600px) {
+    .mobile-brand {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+        min-width: 0;
     }
 
-    .brand h2 {
-        font-size: 19px;
+    .mobile-brand img {
+        display: block;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
     }
 
-    .brand span {
-        font-size: 12px;
+    .mobile-brand-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .mobile-brand-text h2,
+    .mobile-brand-text span {
+        white-space: nowrap;
+    }
+
+    .mobile-brand-text h2 {
+        font-size: 17px;
+        line-height: 1.2;
+    }
+
+    .mobile-brand-text span {
+        display: block;
+        font-size: 11px;
     }
 }
