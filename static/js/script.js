@@ -1,3 +1,4 @@
+
 const $ = (selector) => document.querySelector(selector);
 
 let tasks = [];
@@ -5,6 +6,9 @@ let schedules = [];
 
 let calendarDate = new Date();
 let selectedDate = new Date();
+
+const TASK_KEY = "nextday_tasks";
+const SCHEDULE_KEY = "nextday_schedules";
 
 const dayNames = [
     "Minggu", "Senin", "Selasa", "Rabu",
@@ -18,36 +22,38 @@ const monthNames = [
 ];
 
 /* =========================
-   API
+   LOCAL STORAGE
 ========================= */
 
-async function api(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {})
-        }
-    });
-
-    const contentType = response.headers.get("content-type") || "";
-
-    if (!contentType.includes("application/json")) {
-        const text = await response.text();
-
-        throw new Error(
-            `Server mengirim HTML, bukan JSON. URL: ${url}. Status: ${response.status}.`
-        );
-    }
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Terjadi kesalahan.");
-    }
-
-    return data;
+function saveLocalData() {
+    localStorage.setItem(TASK_KEY, JSON.stringify(tasks));
+    localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedules));
 }
+
+function loadLocalData() {
+    try {
+        tasks = JSON.parse(localStorage.getItem(TASK_KEY)) || [];
+        schedules = JSON.parse(localStorage.getItem(SCHEDULE_KEY)) || [];
+
+        tasks = tasks.map(task => ({
+            ...task,
+            id: Number(task.id),
+            progress: Number(task.progress || 0),
+            status: task.status || getStatus(Number(task.progress || 0))
+        }));
+
+        schedules = schedules.map(item => ({
+            ...item,
+            id: Number(item.id)
+        }));
+
+    } catch (error) {
+        tasks = [];
+        schedules = [];
+        console.error("Gagal membaca LocalStorage:", error);
+    }
+}
+
 /* =========================
    HELPER
 ========================= */
@@ -88,6 +94,8 @@ function formatDate(value) {
 
 function showToast(message) {
     const toast = $("#toast");
+
+    if (!toast) return;
 
     toast.textContent = message;
     toast.classList.add("show");
@@ -146,7 +154,6 @@ function openPage(page) {
 
     $("#page-title").textContent = titles[page];
 
-    // Tambahkan tombol kembali otomatis di setiap halaman
     let backButton = target.querySelector(".page-back-button");
 
     if (page !== "dashboard") {
@@ -213,11 +220,6 @@ $("#open-schedule-modal").addEventListener("click", () => {
     openModal("schedule-modal");
 });
 
-/*
-   Tombol Kembali dan tombol penutup modal.
-   Isian form tidak di-reset saat modal ditutup.
-*/
-
 document.addEventListener("click", event => {
     const close = event.target.closest("[data-close]");
 
@@ -234,21 +236,9 @@ document.addEventListener("click", event => {
    LOAD DATA
 ========================= */
 
-async function loadData() {
-    try {
-        const [taskData, scheduleData] = await Promise.all([
-            api("/api/tasks"),
-            api("/api/schedule")
-        ]);
-
-        tasks = taskData;
-        schedules = scheduleData;
-
-        renderAll();
-
-    } catch (error) {
-        showToast(error.message);
-    }
+function loadData() {
+    loadLocalData();
+    renderAll();
 }
 
 function renderAll() {
@@ -427,70 +417,77 @@ function renderTasks() {
    ADD TASK
 ========================= */
 
-$("#task-form").addEventListener("submit", async event => {
+$("#task-form").addEventListener("submit", event => {
     event.preventDefault();
 
     const form = new FormData(event.target);
 
     const data = {
-        title: form.get("title"),
-        subject: form.get("subject"),
+        id: Date.now(),
+        title: String(form.get("title") || "").trim(),
+        subject: String(form.get("subject") || "").trim(),
         deadline: form.get("deadline"),
         priority: Number(form.get("priority")),
         difficulty: Number(form.get("difficulty")),
-        duration: Number(form.get("duration"))
+        duration: Number(form.get("duration")),
+        progress: 0,
+        status: "Not Started"
     };
 
-    try {
-        await api("/api/tasks", {
-            method: "POST",
-            body: JSON.stringify(data)
-        });
-
-        event.target.reset();
-        closeModal("task-modal");
-
-        await loadData();
-
-        showToast("Tugas berhasil ditambahkan!");
-
-    } catch (error) {
-        showToast(error.message);
+    if (!data.title || !data.subject || !data.deadline) {
+        showToast("Lengkapi data tugas terlebih dahulu.");
+        return;
     }
+
+    if (!Number.isFinite(data.duration) || data.duration <= 0) {
+        showToast("Durasi tugas tidak valid.");
+        return;
+    }
+
+    tasks.push(data);
+
+    saveLocalData();
+    renderAll();
+
+    event.target.reset();
+    closeModal("task-modal");
+
+    showToast("Tugas berhasil ditambahkan!");
 });
 
 /* =========================
    UPDATE TASK PROGRESS
 ========================= */
 
-document.addEventListener("change", async event => {
+document.addEventListener("change", event => {
     const slider = event.target.closest("[data-progress-task]");
 
     if (!slider) return;
 
-    const taskId = slider.dataset.progressTask;
-    const progress = Number(slider.value);
+    const taskId = Number(slider.dataset.progressTask);
+    const progress = Math.max(0, Math.min(100, Number(slider.value)));
 
-    try {
-        await api(`/api/tasks/${taskId}`, {
-            method: "PATCH",
-            body: JSON.stringify({ progress })
-        });
+    const task = tasks.find(item => item.id === taskId);
 
-        await loadData();
-
-        showToast("Progress berhasil diperbarui!");
-
-    } catch (error) {
-        showToast(error.message);
+    if (!task) {
+        showToast("Tugas tidak ditemukan.");
+        return;
     }
+
+    task.progress = progress;
+    task.status = getStatus(progress);
+
+    saveLocalData();
+    renderAll();
+
+    showToast("Progress berhasil diperbarui!");
 });
 
 /* =========================
    DELETE TASK
 ========================= */
 
-document.addEventListener("click", async event => {
+document.addEventListener("click", event => {
     const button = event.target.closest("[data-delete-task]");
 
     if (!button) return;
@@ -499,18 +496,14 @@ document.addEventListener("click", async event => {
         return;
     }
 
-    try {
-        await api(`/api/tasks/${button.dataset.deleteTask}`, {
-            method: "DELETE"
-        });
+    const taskId = Number(button.dataset.deleteTask);
 
-        await loadData();
+    tasks = tasks.filter(task => task.id !== taskId);
 
-        showToast("Tugas berhasil dihapus.");
+    saveLocalData();
+    renderAll();
 
-    } catch (error) {
-        showToast(error.message);
-    }
+    showToast("Tugas berhasil dihapus.");
 });
 
 /* =========================
@@ -575,41 +568,46 @@ function renderSchedules() {
    ADD SCHEDULE
 ========================= */
 
-$("#schedule-form").addEventListener("submit", async event => {
+$("#schedule-form").addEventListener("submit", event => {
     event.preventDefault();
 
     const form = new FormData(event.target);
 
     const data = {
-        subject: form.get("subject"),
+        id: Date.now(),
+        subject: String(form.get("subject") || "").trim(),
         day: form.get("day"),
         start_time: form.get("start_time"),
-        end_time: form.get("end_time")
+        end_time: form.get("end_time"),
+        room: ""
     };
 
-    try {
-        await api("/api/schedule", {
-            method: "POST",
-            body: JSON.stringify(data)
-        });
-
-        event.target.reset();
-        closeModal("schedule-modal");
-
-        await loadData();
-
-        showToast("Jadwal berhasil ditambahkan!");
-
-    } catch (error) {
-        showToast(error.message);
+    if (!data.subject || !data.day || !data.start_time || !data.end_time) {
+        showToast("Lengkapi data jadwal terlebih dahulu.");
+        return;
     }
+
+    if (data.start_time >= data.end_time) {
+        showToast("Jam selesai harus setelah jam mulai.");
+        return;
+    }
+
+    schedules.push(data);
+
+    saveLocalData();
+    renderAll();
+
+    event.target.reset();
+    closeModal("schedule-modal");
+
+    showToast("Jadwal berhasil ditambahkan!");
 });
 
 /* =========================
    DELETE SCHEDULE
 ========================= */
 
-document.addEventListener("click", async event => {
+document.addEventListener("click", event => {
     const button = event.target.closest("[data-delete-schedule]");
 
     if (!button) return;
@@ -618,21 +616,16 @@ document.addEventListener("click", async event => {
         return;
     }
 
-    try {
-        await api(
-            `/api/schedule/${button.dataset.deleteSchedule}`,
-            {
-                method: "DELETE"
-            }
-        );
+    const scheduleId = Number(button.dataset.deleteSchedule);
 
-        await loadData();
+    schedules = schedules.filter(
+        item => item.id !== scheduleId
+    );
 
-        showToast("Jadwal berhasil dihapus.");
+    saveLocalData();
+    renderAll();
 
-    } catch (error) {
-        showToast(error.message);
-    }
+    showToast("Jadwal berhasil dihapus.");
 });
 
 /* =========================
@@ -748,6 +741,156 @@ $("#calendar-grid").addEventListener("click", event => {
    SMART PLANNER
 ========================= */
 
+/* GREEDY ALGORITHM */
+
+function greedyAlgorithm(items, availableMinutes) {
+    let remaining = availableMinutes;
+    const selected = [];
+
+    const unfinished = items
+        .filter(task => task.status !== "Completed")
+        .sort((a, b) =>
+            a.deadline.localeCompare(b.deadline) ||
+            b.priority - a.priority ||
+            b.difficulty - a.difficulty
+        );
+
+    for (const task of unfinished) {
+        if (task.duration <= remaining) {
+            selected.push(task);
+            remaining -= task.duration;
+        }
+    }
+
+    return {
+        items: selected,
+        total_minutes: availableMinutes - remaining,
+        remaining_minutes: remaining
+    };
+}
+
+/* DYNAMIC PROGRAMMING */
+
+function dynamicProgramming(items, availableMinutes) {
+    const filtered = items.filter(task =>
+        task.status !== "Completed" &&
+        task.duration <= availableMinutes
+    );
+
+    const n = filtered.length;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => Array(availableMinutes + 1).fill(0)
+    );
+
+    for (let i = 1; i <= n; i++) {
+        const task = filtered[i - 1];
+        const duration = task.duration;
+        const value = task.priority * 10 + task.difficulty * 5;
+
+        for (let capacity = 0; capacity <= availableMinutes; capacity++) {
+            dp[i][capacity] = dp[i - 1][capacity];
+
+            if (duration <= capacity) {
+                dp[i][capacity] = Math.max(
+                    dp[i][capacity],
+                    dp[i - 1][capacity - duration] + value
+                );
+            }
+        }
+    }
+
+    const selected = [];
+    let capacity = availableMinutes;
+
+    for (let i = n; i > 0; i--) {
+        if (dp[i][capacity] !== dp[i - 1][capacity]) {
+            const task = filtered[i - 1];
+            selected.push(task);
+            capacity -= task.duration;
+        }
+    }
+
+    selected.reverse();
+
+    const total = selected.reduce(
+        (sum, task) => sum + task.duration, 0
+    );
+
+    return {
+        items: selected,
+        total_minutes: total,
+        remaining_minutes: availableMinutes - total
+    };
+}
+
+/* RECURSIVE ALGORITHM */
+
+function recursiveAlgorithm(items, availableMinutes) {
+    const filtered = items
+        .filter(task =>
+            task.status !== "Completed" &&
+            task.duration <= availableMinutes
+        )
+        .slice(0, 20);
+
+    const memo = new Map();
+
+    function solve(index, remaining) {
+        if (index >= filtered.length) {
+            return { value: 0, selected: [] };
+        }
+
+        const key = `${index}-${remaining}`;
+
+        if (memo.has(key)) {
+            return memo.get(key);
+        }
+
+        const task = filtered[index];
+
+        const skip = solve(index + 1, remaining);
+        let best = skip;
+
+        if (task.duration <= remaining) {
+            const next = solve(
+                index + 1,
+                remaining - task.duration
+            );
+
+            const value =
+                task.priority * 10 +
+                task.difficulty * 5 +
+                next.value;
+
+            if (value > best.value) {
+                best = {
+                    value,
+                    selected: [task, ...next.selected]
+                };
+            }
+        }
+
+        memo.set(key, best);
+        return best;
+    }
+
+    const result = solve(0, availableMinutes);
+
+    const total = result.selected.reduce(
+        (sum, task) => sum + task.duration, 0
+    );
+
+    return {
+        items: result.selected,
+        total_minutes: total,
+        remaining_minutes: availableMinutes - total
+    };
+}
+
+/* RECOMMENDATION HTML */
+
 function recommendationHTML(title, description, result, type) {
     const items = result.items || [];
 
@@ -796,7 +939,9 @@ function recommendationHTML(title, description, result, type) {
     `;
 }
 
-$("#generate-plan").addEventListener("click", async () => {
+/* GENERATE PLAN */
+
+$("#generate-plan").addEventListener("click", () => {
     const hours = Number($("#study-hours").value);
     const minutes = Number($("#study-minutes").value);
 
@@ -816,47 +961,31 @@ $("#generate-plan").addEventListener("click", async () => {
 
     const totalMinutes = hours * 60 + minutes;
 
-    const button = $("#generate-plan");
+    const greedy = greedyAlgorithm(tasks, totalMinutes);
+    const dynamic = dynamicProgramming(tasks, totalMinutes);
+    const recursive = recursiveAlgorithm(tasks, totalMinutes);
 
-    button.disabled = true;
-    button.textContent = "Memproses...";
-
-    try {
-        const data = await api(
-            `/api/planner?minutes=${totalMinutes}`
+    $("#planner-results").innerHTML =
+        recommendationHTML(
+            "⚡ Greedy Algorithm",
+            "Memilih tugas berdasarkan deadline dan prioritas.",
+            greedy,
+            "greedy"
+        ) +
+        recommendationHTML(
+            "🧠 Dynamic Programming",
+            "Mencari kombinasi tugas dengan nilai optimal menggunakan tabel perhitungan.",
+            dynamic,
+            "dynamic"
+        ) +
+        recommendationHTML(
+            "🔄 Recursive Algorithm",
+            "Mengevaluasi pilihan tugas secara rekursif untuk menemukan kombinasi terbaik.",
+            recursive,
+            "recursive"
         );
 
-        $("#planner-results").innerHTML =
-            recommendationHTML(
-                "⚡ Greedy Algorithm",
-                "Memilih tugas berdasarkan deadline dan prioritas.",
-                data.greedy,
-                "greedy"
-            ) +
-
-            recommendationHTML(
-                "🧠 Dynamic Programming",
-                "Mencari kombinasi tugas dengan nilai optimal menggunakan tabel perhitungan.",
-                data.dynamic,
-                "dynamic"
-            ) +
-
-            recommendationHTML(
-                "🔄 Recursive Algorithm",
-                "Mengevaluasi pilihan tugas secara rekursif untuk menemukan kombinasi terbaik.",
-                data.recursive,
-                "recursive"
-            );
-
-        showToast("Rekomendasi berhasil dibuat!");
-
-    } catch (error) {
-        showToast(error.message);
-
-    } finally {
-        button.disabled = false;
-        button.textContent = "✨ Cari Rekomendasi";
-    }
+    showToast("Rekomendasi berhasil dibuat!");
 });
 
 /* =========================
