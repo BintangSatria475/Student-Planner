@@ -30,6 +30,16 @@ async function api(url, options = {}) {
         }
     });
 
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+        const text = await response.text();
+
+        throw new Error(
+            `Server mengirim HTML, bukan JSON. URL: ${url}. Status: ${response.status}.`
+        );
+    }
+
     const data = await response.json();
 
     if (!response.ok) {
@@ -38,7 +48,6 @@ async function api(url, options = {}) {
 
     return data;
 }
-
 /* =========================
    HELPER
 ========================= */
