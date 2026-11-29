@@ -1,12 +1,16 @@
 
 from flask import Flask, render_template, request, jsonify
 import sqlite3
+import os
 from datetime import date
 from functools import lru_cache
 
 app = Flask(__name__)
-DATABASE = "student_planner.db"
 
+if os.environ.get("VERCEL"):
+    DATABASE = "/tmp/student_planner.db"
+else:
+    DATABASE = "student_planner.db"
 
 # =========================
 # DATABASE
@@ -451,8 +455,16 @@ def planner_api():
     })
 
 
-# Inisialisasi database
+# =========================
+# INITIALIZE DATABASE
+# =========================
+
 init_db()
+
+
+# =========================
+# RUN APPLICATION
+# =========================
 
 if __name__ == "__main__":
     app.run(debug=True)
